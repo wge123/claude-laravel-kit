@@ -1,0 +1,50 @@
+# <Project Name>
+
+<!--
+Drop this file at your repo root as CLAUDE.md. It's loaded into every Claude
+Code session for this repo — the highest-leverage doc you can write. Keep it
+tight and TRUE: every command here must actually work, or Claude will trust a
+lie. Delete the guidance comments as you fill it in.
+-->
+
+## What this is
+
+<One or two sentences: what the app does and who uses it.>
+Stack: Laravel <version>, PHP <version>, <Livewire/Inertia/Blade>, <MySQL/Postgres>, <Herd/Sail/Valet>.
+
+## Run & test
+
+<!-- The commands Claude will actually run. Verify each one before committing this file. -->
+
+- Install: `composer install && npm install`
+- Dev server: `<php artisan serve | herd | sail up>`
+- Assets: `npm run dev`
+- Tests: `<./vendor/bin/pest | php artisan test>`
+- One test: `<./vendor/bin/pest --filter=SomeTest>`
+- Lint/format: `./vendor/bin/pint`
+- Static analysis: `<./vendor/bin/phpstan analyse | ./vendor/bin/psalm>`
+
+## Conventions
+
+<!-- Only the non-obvious, repo-specific rules. Don't restate Laravel docs. -->
+
+- Tests: <Pest vs PHPUnit; factories vs seeded DB; DatabaseTransactions?>
+- Architecture: <e.g. "actions in app/Actions, no fat controllers", "form requests for all validation">
+- Frontend: <e.g. "Livewire + Alpine; Bootstrap 5; no inline styles">
+- Database: <naming, schema prefixes, multi-connection notes>
+- Anything Claude keeps getting wrong: write it here.
+
+## Safety (this kit's hooks)
+
+<!-- If you installed the kit's hooks, note anything repo-specific here. -->
+
+- Migrations are blocked in agent sessions — run them yourself.
+- Production deploys are blocked. This repo deploys via `<vapor/forge/envoyer>`.
+- `.env` is off-limits to the agent; use `.env.example` to learn config shape.
+
+## Gotchas
+
+<!-- The things that cost you half a day. Future-you and Claude both need these. -->
+
+- <e.g. "Queue must be running for X to work: php artisan queue:work">
+- <e.g. "Timezone is stored UTC but displayed in the crew's local tz">

@@ -1,6 +1,12 @@
 # Claude Code — Laravel Kit
 
-A curated set of Claude Code skills, agents, workflows, and slash commands for a Laravel stack.
+A curated set of Claude Code skills, agents, workflows, slash commands, and
+**safety hooks** for a Laravel stack.
+
+**New here? Read [GETTING-STARTED.md](GETTING-STARTED.md) first** — it's the
+10-minute install + a first-week path so 44 skills don't overwhelm you. On
+Bitbucket rather than GitHub? Read [BITBUCKET.md](BITBUCKET.md) before your first
+PR (Claude defaults to `gh`).
 
 ## Install
 
@@ -14,6 +20,10 @@ cp -R commands/*  ~/.claude/commands/
 ```
 
 Restart Claude Code (or start a new session) and everything is picked up automatically. Skills trigger on their own when relevant, or invoke them explicitly with `/<skill-name>`. Agents are used via the Agent tool (Claude picks them, or ask for one by name). Commands are `/command-name`.
+
+> ⚠️ **Before any autonomous / "grind" session, install the safety hooks** (see
+> [Safety hooks](#safety-hooks) below). They stop an agent from reading `.env`
+> secrets, running migrations, or touching production.
 
 ## Skills
 
@@ -56,6 +66,9 @@ Restart Claude Code (or start a new session) and everything is picked up automat
 - **ask-user-question** — structured requirements clarification
 - **repo-study** — clone and deeply understand a GitHub repo via multi-agent fan-out
 
+### Safety & setup
+- **hook-hunt** — audits a repo's hazards (secret files, migrations, deploy paths) and writes a `HOOKS-PROPOSAL.md` recommending which safety hooks to enable. Run `/hook-hunt` in each repo before autonomous sessions. See [Safety hooks](#safety-hooks).
+
 ### Utilities
 - **caveman** — ultra-terse output mode (~65% fewer tokens) for grind sessions
 - **claude-api** — Anthropic API patterns if you build on the Claude API
@@ -71,16 +84,34 @@ Planning/docs: **architect**, **planner**, **doc-updater**, **docs-lookup** (nee
 
 ## Workflows
 
-Multi-agent orchestration scripts (run via the Workflow tool, e.g. "run the bug-hunt workflow"):
-- **bug-hunt** — parallel bug finders with adversarial verification
-- **deep-review** — deep multi-dimension code review
-- **design-judge** — panel-judged design comparison
+Multi-agent orchestration scripts (run via the Workflow tool, e.g. "run the laravel-branch-review workflow"). The three Laravel ones are heavily commented so they double as templates for writing your own:
+- **laravel-branch-review** — reviews the current branch diff across Laravel lenses (Eloquent/N+1, security, Livewire/Blade, migrations, tests); every finding is adversarially verified before reporting. `args: { base: "main" }`.
+- **test-gap-hunt** — finds classes with real logic but no test, ranks by risk, proposes the tests worth adding (writes nothing). `args: { path: "app/" }`.
+- **n-plus-one-hunt** — sweeps controllers/Livewire/Blade/resources for N+1 queries, verifying each candidate against the actual relationship access. `args: { path: "app/" }`.
+- **bug-hunt** — parallel bug finders with adversarial verification (generic).
+- **deep-review** — deep multi-dimension code review (generic).
+- **design-judge** — panel-judged design comparison (generic).
 
 ## Commands
 
 `/plan`, `/code-review`, `/codebase-review`, `/audit-pipeline`, `/smart-commit`, `/tdd`, `/deepthink`, `/docs` (needs context7 MCP), `/prompt-pipeline`, `/save-session`, `/resume-session`, `/python-review`
 
+## Safety hooks
+
+`hooks/` holds PreToolUse guards that make unattended sessions safe. They block
+tool calls **before** they run:
+
+- **block-secret-access** — no reading `.env`, private keys, `auth.json`, or dumping env vars (allows `.env.example`).
+- **block-migrations** — no `artisan migrate` / `migrate:fresh` / `db:wipe` (allows read-only `migrate:status`).
+- **block-production** — no `--env=production` / deploy commands (you add your prod patterns).
+
+Install: copy `hooks/*.sh` + `hooks/lib` to `~/.claude/hooks/`, merge
+`hooks/settings.hooks.json` into `settings.json`, run `sh hooks/test-hooks.sh`
+(30 assertions). Full details and tuning in **[hooks/README.md](hooks/README.md)**.
+Run **`/hook-hunt`** in a repo to get a tailored proposal of which hooks it needs.
+
 ## Notes
 
 - A few example files mention tools from the original author's personal setup (a "second-brain" note system). They're inert — Claude will ignore tools that aren't installed.
 - Nothing here requires paid third-party services except the optional MCP-backed skills flagged above.
+- **Docs:** [GETTING-STARTED.md](GETTING-STARTED.md) (install + first week), [BITBUCKET.md](BITBUCKET.md) (non-GitHub setup), [templates/CLAUDE.md.example](templates/CLAUDE.md.example) (per-repo config).

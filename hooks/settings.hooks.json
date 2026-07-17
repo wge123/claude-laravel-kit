@@ -1,0 +1,32 @@
+{
+  "//": "Merge this 'hooks' block into ~/.claude/settings.json (global) or a repo's .claude/settings.json (project-scoped). Paths assume you copied the kit's hooks/ dir to ~/.claude/hooks/. If you instead keep it in a repo, swap the ~/.claude/hooks prefix for $CLAUDE_PROJECT_DIR/.claude/hooks. If a 'hooks' key already exists, merge the arrays rather than overwriting.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Read|Edit|Write|NotebookEdit|Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/block-secret-access.sh",
+            "timeout": 10
+          }
+        ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/block-migrations.sh",
+            "timeout": 10
+          },
+          {
+            "type": "command",
+            "command": "~/.claude/hooks/block-production.sh",
+            "timeout": 10
+          }
+        ]
+      }
+    ]
+  }
+}
