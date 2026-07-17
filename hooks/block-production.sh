@@ -20,10 +20,13 @@ CMD=$(hook_field "$JSON" tool_input.command)
 # ── Universal production tells (leave these on) ─────────────────────────────
 PROD_PATTERNS='--env[= ]production|APP_ENV=production|\.env\.production|--environment[= ]production'
 
-# ── EDIT ME: your project's production surfaces ─────────────────────────────
-# Examples — uncomment/adapt to match how YOUR team deploys:
-#   EXTRA_PROD_PATTERNS='vapor deploy production|dep deploy production|forge |envoyer|ssh [^ ]*@prod|heroku .* -a [^ ]*-production'
-EXTRA_PROD_PATTERNS=''
+# ── Your project's production surfaces ──────────────────────────────────────
+# Pre-filled for Laravel Forge: blocks deploys, server SSH, and destructive
+# site/database ops, plus Forge HTTP deploy-hook URLs. Read-only Forge CLI calls
+# (`forge site:list`, `forge server:list`) stay allowed.
+# Adjust or extend for your setup — other examples:
+#   vapor deploy production | dep deploy production | envoyer | heroku .* -a [^ ]*-production
+EXTRA_PROD_PATTERNS='forge[[:space:]]+(deploy|ssh|server:switch|site:remove|database:delete)|forge\.laravel\.com/[^[:space:]]*/deploy|ssh[[:space:]]+forge@'
 
 ALL="$PROD_PATTERNS"
 [ -n "$EXTRA_PROD_PATTERNS" ] && ALL="$ALL|$EXTRA_PROD_PATTERNS"

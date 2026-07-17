@@ -103,7 +103,7 @@ tool calls **before** they run:
 
 - **block-secret-access** — no reading `.env`, private keys, `auth.json`, or dumping env vars (allows `.env.example`).
 - **block-migrations** — no `artisan migrate` / `migrate:fresh` / `db:wipe` (allows read-only `migrate:status`).
-- **block-production** — no `--env=production` / deploy commands (you add your prod patterns).
+- **block-production** — no `--env=production` / deploy commands; pre-filled for **Laravel Forge** (deploys, server SSH, deploy hooks). Edit `EXTRA_PROD_PATTERNS` for other tooling.
 
 Install: copy `hooks/*.sh` + `hooks/lib` to `~/.claude/hooks/`, merge
 `hooks/settings.hooks.json` into `settings.json`, run `sh hooks/test-hooks.sh`

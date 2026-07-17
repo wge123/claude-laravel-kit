@@ -61,9 +61,17 @@ expect "make (unrelated)"          0 "$(feed $M Bash command 'php artisan make:m
 expect "--env=production"          2 "$(feed $P Bash command 'php artisan config:cache --env=production')"
 expect "APP_ENV=production"        2 "$(feed $P Bash command 'APP_ENV=production php artisan tinker')"
 expect ".env.production write"     2 "$(feed $P Bash command 'cp .env .env.production')"
+# Forge-specific (pre-filled EXTRA_PROD_PATTERNS)
+expect "forge deploy"              2 "$(feed $P Bash command 'forge deploy')"
+expect "forge ssh"                 2 "$(feed $P Bash command 'forge ssh')"
+expect "forge deploy hook curl"    2 "$(feed $P Bash command 'curl https://forge.laravel.com/servers/12/sites/34/deploy/http?token=abc')"
+expect "ssh forge@ box"            2 "$(feed $P Bash command 'ssh forge@203.0.113.5')"
+expect "forge database:delete"     2 "$(feed $P Bash command 'forge database:delete olddb')"
 # --- production: should ALLOW ---
 expect "local artisan"             0 "$(feed $P Bash command 'php artisan serve')"
 expect "env=testing"               0 "$(feed $P Bash command 'php artisan test --env=testing')"
+expect "forge site:list (read)"    0 "$(feed $P Bash command 'forge site:list')"
+expect "forge server:list (read)"  0 "$(feed $P Bash command 'forge server:list')"
 
 printf '\n%s passed, %s failed\n' "$pass" "$fail"
 [ "$fail" = "0" ]
